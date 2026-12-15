@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제작증 입고 띠지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#111,#eef5f1);--mute:light-dark(#5b6560,#9fb2a8);--line:light-dark(#d9dfdc,#23352c);--card:light-dark(#f4f7f5,#0b2017);--acc:#00a86b;--acc2:light-dark(#ffd6e0,#5a2a36);--err:#d62839}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 16px;font-weight:500}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;min-height:44px;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--acc);color:#fff;padding:18px 20px}
+header div{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+header h1{margin:0;font-size:32px;line-height:1.05;font-weight:900}
+header p{margin:0;font-size:15px;opacity:.92}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+
+#form{background:var(--card);border-radius:12px;padding:18px;display:grid;gap:12px;align-self:start}
+@media(min-width:861px){#form{position:sticky;top:16px}}
+#form h2{margin:0;font-size:20px;line-height:1.2}
+.how{margin:0;font-size:14px;color:var(--mute);line-height:1.6}
+.how b{color:var(--ink)}
+#src{min-height:340px;font-family:ui-monospace,Consolas,monospace;font-size:15px;line-height:1.6;letter-spacing:.02em;resize:vertical}
+.ins{display:grid;gap:6px}
+.ins span{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:0 10px;display:flex;gap:6px;align-items:center;font-size:14px}
+.chips button i{width:12px;height:12px;border-radius:3px;border:1px solid #888}
+.vrow{display:flex;gap:6px}
+.vrow button{flex:none;font-size:14px}
+.sw{flex:none;width:18px;height:18px;border-radius:4px;border:1px solid var(--line);display:inline-block}
+#msg{font-size:14px;color:var(--mute);min-height:1.4em;margin:0}
+#msg.bad{color:var(--err);font-weight:500}
+
+#out{display:grid;gap:20px;align-content:start}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar h2{margin:0 auto 0 0;font-size:22px;line-height:1.1}
+#direct{background:#111;color:#fff;border-color:#111;font-weight:700}
+#print{font-weight:500}
+@media(prefers-color-scheme:dark){#print{background:#fff;color:#111}}
+#copy{background:var(--acc2);border-color:var(--acc2);font-weight:700}
+#total{font-size:15px;color:var(--mute)}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--mute)}
+
+.strips{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;align-items:flex-start}
+.strip{flex:none;width:236px;background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:10px 10px 12px;font-size:13px}
+.strip h3{margin:0 0 10px;padding:4px;text-align:center;font-size:15px;font-weight:900}
+.strip h4{margin:12px 0 8px;border-block:2px solid #111;padding:3px 0;text-align:center;font-size:13px;font-weight:700}
+.strip h4:first-of-type{margin-top:0}
+.strip table{width:100%;border-collapse:collapse;table-layout:fixed}
+.strip th,.strip td{border:1px solid #111;border-width:1px 1px 1px 0;padding:3px 2px;text-align:center;height:26px}
+.strip th{border-block:2px solid #111}
+.strip td:first-child,.strip th:first-child{border-left:0;width:36px}
+.strip th{font-size:12px;white-space:nowrap}
+.strip td:nth-child(3){font-weight:700}
+.strip td:last-child,.strip th:last-child{width:40px}
+
+.grp{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.grp>div:first-child{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--card);font-weight:700;flex-wrap:wrap}
+.grp>div:first-child span{color:var(--mute);font-weight:400;font-size:14px}
+.grp table{width:100%;border-collapse:collapse}
+.grp td,.grp th{padding:6px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:middle;font-size:15px}
+.grp th{font-size:13px;color:var(--mute);font-weight:500}
+.grp td.vin{font-family:ui-monospace,Consolas,monospace;letter-spacing:.02em;overflow-wrap:anywhere}
+.grp td.vin b{background:var(--acc2);padding:0 2px;border-radius:3px}
+.grp tr.err td.vin{color:var(--err)}
+.grp .note{display:block;font-family:"Noto Sans KR",sans-serif;font-size:12px;color:var(--err)}
+.grp select{min-height:38px;padding:4px 8px;font-size:15px}
+.grp td.m small{display:block;color:var(--mute);font-size:12px}
+.grp .exp{display:inline-block;margin-left:6px;font-family:"Noto Sans KR",sans-serif;font-size:11px;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:0 4px}
+.grp td:first-child{color:var(--mute);font-size:13px;width:3em}
+#share{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-size:14px;white-space:pre}
+
+#pa{display:none}
+@media print{
+  @page{size:A4 portrait;margin:15mm 10mm}
+  body{background:#fff!important;color:#000!important;margin:0!important}
+  header,main{display:none!important}
+  #pa{display:block}
+  .pg{display:block;width:184mm;margin:0 auto;font-size:0;white-space:nowrap;font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;color:#000}
+  .pg+.pg{break-before:page;page-break-before:always}
+  .ps{display:inline-block;vertical-align:top;width:85mm;white-space:normal}
+  .ps+.ps{margin-left:14mm}
+  .pr{display:flex;height:14.09mm;align-items:stretch;break-inside:avoid}
+  .pr>div{display:flex;align-items:center;justify-content:center;font-size:16pt;line-height:1;white-space:nowrap;overflow:hidden}
+  .c1{width:13.56mm}.c2{width:26.65mm}.c3{width:27.12mm;font-weight:700}.c4{width:17.67mm}.call{width:85mm}
+  .pv>div{font-size:18pt;font-weight:700}
+  .pm{border-block:1.5pt solid #000}.pm>div{font-weight:700}
+  .ph{border-block:1.5pt solid #000}.ph>div{font-weight:700}
+  .ph .c1,.pd .c1,.ph .c2,.pd .c2{border-right:.75pt solid #000}
+  .ph .c4,.pd .c4{border-left:.75pt solid #000;border-right:.75pt solid #000}
+  .pd{border-bottom:.75pt solid #000}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.15</p></div></header>
+
+<main>
+<section id="form" aria-label="입고 차량 입력">
+  <h2>한 번에 입력</h2>
+  <p class="how">제작증 묶음 순서대로 한 줄씩 적으세요. <b>대리점</b> 줄, <b>색상</b> 줄, 그 아래 <b>차대번호</b>. 색상은 바꿀 때까지 이어져요.<br>앞자리가 바로 위 차대와 같으면 <b>바뀐 뒷부분만</b> 적어도 돼요.</p>
+  <textarea id="src" spellcheck="false" placeholder="당진혼다&#10;블랙&#10;RLHJK05K5T5402471&#10;6T5400791&#10;화이트&#10;MLHNF09K3T5409551&#10;코리아에너지(부산)&#10;블랙&#10;MLHNF14K8T5401242&#10;XT5401324"></textarea>
+  <div class="ins"><span>커서 위치에 넣기</span>
+    <div class="vrow"><input id="vendor" list="vlist" placeholder="대리점 이름" autocomplete="off"><button id="putv" type="button">대리점 넣기</button></div>
+    <datalist id="vlist"></datalist>
+    <div class="chips" id="colors" role="group" aria-label="색상 넣기"></div>
+  </div>
+  <p id="msg" role="status"></p>
+</section>
+
+<section id="out" aria-label="정리 결과">
+  <div class="bar">
+    <h2>입고 목록 <span id="total"></span></h2>
+    <button id="direct" type="button">띠지 인쇄</button>
+    <button id="print" type="button">엑셀 저장</button>
+    <button id="copy" type="button">문구 복사</button>
+    <button id="clear" type="button">모두 지우기</button>
+  </div>
+  <p id="omsg" role="status" style="margin:-8px 0 0;font-size:14px;color:var(--mute);min-height:1.2em"></p>
+  <div><div class="bar" style="margin-bottom:8px"><h2 style="font-size:17px">띠지 미리보기</h2></div><div class="strips" id="strips"></div></div>
+  <div id="list"></div>
+  <label style="font-size:17px">복사될 문구 <small>필요하면 여기서 고친 뒤 복사해도 돼요</small><textarea id="share" spellcheck="false"></textarea></label>
+</section>
+</main>
+<div id="pa" aria-hidden="true"></div>
+
+<script>
+{
+const PREFIX = {"JH2RH21K":["ADV750A","ADV750"],"JH2RH22K":["NSS750A","포르자750"],"JYASJ212":["XP560D","TMAX"],"KM4G3108":["E-LUTION","이루션"],"KM4HD12A":["K-WIN125","KWIN"],"KRKGS1CB":["GS100","GS100"],"LATTDJPC":["ADV125","ADV125"],"LD3THJ5B":["ZT125T-D","존테스125D"],"LD3THR6B":["ZT368T-G","존테스368G"],"LWMTCGA1":["VF100R","VF100"],"LWMTCGJL":["VF100P","VF100"],"LWMTCJRX":["VX125","VX125"],"LWMTDJEJ":["UHR125","UHR125"],"LWMXCH8C":["CB115P","CB115"],"LWMXCH8D":["CB115P","CB115"],"MH3SEE31":["GPD125A","NMAX"],"MH3SEG54":["GPD125A","NMAX"],"MH3SEL14":["GPD125A","NMAX"],"MH3SG656":["GPD155A","NMAX155"],"MH3SG925":["GPD155A","NMAX155"],"MH3SH084":["CZD300A","XMAX"],"MH3SH186":["CZD300A","XMAX"],"MH3SH22B":["CZD300A","XMAX"],"MH3SH238":["CZD300A","XMAX"],"MLHJA56K":["NBC110MCF","슈퍼커브"],"MLHNF07K":["NSS300A","포르자300"],"MLHNF09K":["NSS350A","포르자350"],"MLHNF14K":["ADV350A","ADV350"],"RFGLNB30":["CRUISYM125","크루심125"],"RFGLNB70":["CRUISYM300","크루심300"],"RFGLVA30":["CRUISYM125","크루심125"],"RFGLVA70":["CRUISYM300","크루심300"],"RFGLWA30":["JOYMAX Z PLUS125","조이맥스125"],"RLHJF56K":["WW125","PCX"],"RLHJF81K":["WW125","PCX"],"RLHJK03K":["NSC110","비전110"],"RLHJK05K":["WW125A","PCX-A"],"RLHJK39K":["NSC110","비전110"]};
+
+const COLORS = [["블랙","000000"],["화이트","FFFFFF"],["그레이","BFBFBF"],["맷블랙","3A3A3A"],["레드","FF0000"],["블루","0070C0"],["그린","00B050"],["옐로우","FFFF00"],["실버","D9D9D9"],["베이지","E7D7B5"],["다크마그마","5A3A3A"]];
+const COLOR_HEX = Object.fromEntries(COLORS);
+
+const VENDOR_RULES = [
+  ["코리아에너지", "FF0000", "레드"],
+  ["영광모터", "0070C0", "블루"],
+  ["부평이륜", "7030A0", "보라"],
+  ["KR모터스", "FFFF00", "노랑"],
+  ["야마하", "00B050", "초록"],
+  ["혼다", "FFC000", "주황"],
+];
+function vendorColor(name) {
+  const n = (name || "").replace(/\s/g, "").toUpperCase();
+  for (const [k, hex, label] of VENDOR_RULES) if (n.includes(k.toUpperCase())) return { hex, label };
+  return { hex: "000000", label: "그 외(검정)" };
+}
+const DARK = new Set(["00B050", "0070C0", "7030A0", "000000", "FF0000"]);
+
+function guessModel(vin) {
+  const p = PREFIX[(vin || "").slice(0, 8).toUpperCase()];
+  return p ? { code: p[0], model: p[1] } : null;
+}
+
+// 업체는 입력 순서대로. 업체 안에서는 차대번호 끝 4자리 오름차순. 차종이 바뀔 때마다 새 차종 묶음.
+function group(entries) {
+  const vendors = [];
+  const vmap = new Map();
+  for (const e of entries) {
+    if (!vmap.has(e.vendor)) { const v = { name: e.vendor, rows: [], sections: [] }; vmap.set(e.vendor, v); vendors.push(v); }
+    vmap.get(e.vendor).rows.push(e);
+  }
+  const vkey = v => v.slice(-4) + v.slice(9) + v;
+  for (const v of vendors) {
+    v.rows.sort((a, b) => vkey(a.vin).localeCompare(vkey(b.vin)));
+    let s = null;
+    v.rows.forEach((e, i) => {
+      if (!s || s.model !== e.model || s.code !== e.code) { s = { model: e.model, code: e.code, colors: [], rows: [], offset: i }; v.sections.push(s); }
+      if (!s.colors.includes(e.color)) s.colors.push(e.color);
+      s.rows.push(e);
+    });
+  }
+  return vendors;
+}
+
+function shareText(entries) {
+  return group(entries).map(v => {
+    const total = v.sections.reduce((n, s) => n + s.rows.length, 0);
+    const out = [`[${v.name}] 차대입니다. (총 ${total}대)`, ""];
+    for (const s of v.sections) {
+      let c = null;
+      for (const r of s.rows) {
+        if (r.color !== c) { if (c !== null) out.push(""); c = r.color; out.push(`- ${s.model} ${c}`); }
+        out.push(r.vin);
+      }
+      out.push("");
+    }
+    return out.join("\n").trimEnd();
+  }).join("\n\n");
+}
+
+const PER_STRIP = 30, ROWS = 14, PER_PAGE = 2;
+function strips(entries) {
+  const res = [];
+  for (const v of group(entries)) {
+    let cur = null;
+    const fresh = () => { cur = { vendor: v.name, parts: [], count: 0, rows: 0 }; res.push(cur); };
+    for (const s of v.sections) {
+      let i = 0;
+      while (i < s.rows.length) {
+        if (!cur) fresh();
+        let over = cur.parts.length ? 4 : 0;
+        let room = Math.min(PER_STRIP - cur.count, ROWS - cur.rows - over);
+        if (room < 1) { fresh(); over = 0; room = Math.min(PER_STRIP, ROWS); }
+        const take = Math.min(room, s.rows.length - i);
+        const rows = s.rows.slice(i, i + take);
+        cur.parts.push({ model: s.model, code: s.code, colors: s.colors.filter(c => rows.some(r => r.color === c)), rows, start: i + 1 });
+        cur.count += take; cur.rows += over + take; i += take;
+      }
+    }
+  }
+  return res;
+}
+
+const SLOT = [1, 7];
+async function buildXlsx(ExcelJS, entries) {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("띠지", { views: [{ zoomScale: 85 }] });
+  [6.625, 13, 6.625, 6.625, 8.625, 8.43, 6.625, 13, 6.625, 6.625, 8.625].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+  const F = "맑은 고딕";
+  const M = { style: "medium" }, T = { style: "thin" };
+  const ctr = { horizontal: "center", vertical: "middle" };
+  const fill = hex => ({ type: "pattern", pattern: "solid", fgColor: { argb: "FF" + hex } });
+  const list = strips(entries);
+  let top = 1, lastRow = 1;
+  for (let b = 0; b < list.length; b += PER_PAGE) {
+    let bandEnd = top;
+    list.slice(b, b + PER_PAGE).forEach((st, si) => {
+      const col = SLOT[si];
+      const cell = (r, k) => ws.getCell(r, col + k);
+      let r = top;
+      const vc = vendorColor(st.vendor);
+      for (let k = 0; k < 5; k++) cell(r, k).fill = fill(vc.hex);
+      ws.mergeCells(r, col, r, col + 4);
+      cell(r, 0).value = st.vendor;
+      cell(r, 0).font = { name: F, size: 18, bold: true, color: { argb: DARK.has(vc.hex) ? "FFFFFFFF" : "FF000000" } };
+      cell(r, 0).alignment = ctr;
+      r += 2;
+      for (const p of st.parts) {
+        for (let k = 0; k < 5; k++) cell(r, k).border = { top: M, bottom: M };
+        ws.mergeCells(r, col, r, col + 4);
+        cell(r, 0).value = `${p.model} / ${p.colors.join(", ")}`;
+        cell(r, 0).font = { name: F, size: 16, bold: true }; cell(r, 0).alignment = ctr;
+        r += 2;
+        const hb = [{ top: M, bottom: M, right: T }, { left: T, right: T, top: M, bottom: M }, { left: T, top: M, bottom: M }, { top: M, bottom: M }, { left: T, right: T, top: M, bottom: M }];
+        ["번호", "차명", "차대", null, "색상"].forEach((t, k) => {
+          const c = cell(r, k); c.border = hb[k];
+          if (t) { c.value = t; c.font = { name: F, size: 16, bold: true }; c.alignment = ctr; }
+        });
+        ws.mergeCells(r, col + 2, r, col + 3);
+        p.rows.forEach((e, i) => {
+          r++;
+          const tp = i === 0 ? M : T;
+          const bd = [{ top: tp, bottom: T, right: T }, { left: T, right: T, top: tp, bottom: T }, { left: T, top: tp, bottom: T }, { top: tp, bottom: T }, { left: T, right: T, top: tp, bottom: T }];
+          const vals = [p.start + i, e.code, e.vin.slice(-4), null, null];
+          for (let k = 0; k < 5; k++) {
+            const c = cell(r, k); c.border = bd[k];
+            if (vals[k] !== null) c.value = vals[k];
+            c.font = { name: F, size: 16, bold: k === 2 }; c.alignment = ctr;
+          }
+          cell(r, 4).fill = fill(COLOR_HEX[e.color] || "FFFFFF");
+          ws.mergeCells(r, col + 2, r, col + 3);
+          cell(r, 2).numFmt = "@";
+        });
+        r += 2;
+      }
+      bandEnd = Math.max(bandEnd, r - 2);
+    });
+    [26.25, 39.95, 39.95, 39.95, 39.95].forEach((h, i) => { ws.getRow(top + i).height = h; });
+    for (let r = top + 5; r <= bandEnd; r++) ws.getRow(r).height = 39.95;
+    lastRow = bandEnd;
+    if (b + PER_PAGE < list.length) { ws.getRow(bandEnd).addPageBreak(1, 16384); top = bandEnd + 1; }
+  }
+  ws.pageSetup = { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+    margins: { left: 0.25, right: 0.25, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 },
+    printArea: `$A$1:$K$${Math.max(lastRow, 2)}` };
+  return wb.xlsx.writeBuffer();
+}
+
+const VENDORS = ["코리아에너지(대전)","코리아에너지(부산)","코리아에너지(대구)","서대문야마하","문경혼다","퇴계로야마하","춘천혼다","부평이륜","평택혼다","부산혼다사하점","은평혼다","목포혼다","영등포혼다","대전서구혼다","제이씨현시스템(서대문)","제이씨현시스템(퇴계로)","부천야마하","당진혼다","안산혼다","김포혼다","순천혼다","고양혼다","울산야마하","목포야마하","광명하나모터스","영등포야마하","SC바이크","강서야마하","영주혼다","마산혼다","여수혼다","진주혼다","포항혼다","창원혼다","정읍혼다","전북혼다","청주야마하","광명혼다","KR모터스","거제혼다","원주혼다","전주혼다","파주혼다","세종혼다","영광모터싸이클","청주혼다흥덕점","대구혼다동부점","광주혼다","대전동구혼다","부천혼다","대구북구혼다","파주야마하","포항야마하","의정부혼다","안양혼다"];
+const MODELS = [...new Map(Object.values(PREFIX).map(([c, m]) => [c, m])).entries()].sort((a, b) => a[1].localeCompare(b[1], "ko"));
+const ALIAS = {"검정":"블랙","검정색":"블랙","흑색":"블랙","흰색":"화이트","백색":"화이트","하양":"화이트","회색":"그레이","쥐색":"그레이","무광블랙":"맷블랙","매트블랙":"맷블랙","맷트블랙":"맷블랙","무광검정":"맷블랙","빨강":"레드","빨간색":"레드","적색":"레드","파랑":"블루","파란색":"블루","청색":"블루","초록":"그린","녹색":"그린","노랑":"옐로우","노란색":"옐로우","은색":"실버"};
+const CNAMES = new Set(COLORS.map(c => c[0]));
+const KEY = "ttiji-src-v2", KEYM = "ttiji-model-v2";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let overrides = {};
+try { $("src").value = localStorage.getItem(KEY) || ""; overrides = JSON.parse(localStorage.getItem(KEYM) || "{}"); } catch (e) {}
+let shareEdited = false;
+
+const asColor = s => { const k = s.replace(/\s/g, ""); if (CNAMES.has(k)) return k; return ALIAS[k] || null; };
+const isCode = s => /^[A-Z0-9]+$/.test(s) && /\d/.test(s);
+
+function parse(text) {
+  const out = [];
+  let vendor = "", color = "", prev = "";
+  const seen = new Map();
+  text.split(/\r?\n/).forEach((raw, li) => {
+    const line = raw.trim(); if (!line) return;
+    const cells = line.split(/\t|,|\s{2,}/).map(s => s.trim()).filter(Boolean);
+    const vins = [];
+    for (const cell of cells.length > 1 ? cells : [line]) {
+      const c = asColor(cell);
+      const up = cell.toUpperCase().replace(/[\s\-]/g, "");
+      if (c) color = c;
+      else if (isCode(up) && up.length <= 17 && up.length >= 3) {
+        vins.push(up);
+      } else if (cells.length === 1 && /\s/.test(line) && line.split(/\s+/).every(t => isCode(t.toUpperCase()))) {
+        line.split(/\s+/).forEach(t => vins.push(t.toUpperCase()));
+      } else vendor = cell.replace(/\s+/g, " ");
+    }
+    for (let v of vins) {
+      const e = { line: li + 1, typed: v, vendor, color, expanded: false, problems: [] };
+      if (v.length < 17) {
+        if (prev) { v = prev.slice(0, 17 - v.length) + v; e.expanded = true; }
+        else e.problems.push("앞자리를 채울 이전 차대가 없어요");
+      }
+      e.vin = v;
+      if (v.length === 17) prev = v;
+      if (!vendor) e.problems.push("대리점 줄이 먼저 필요해요");
+      if (!color) e.problems.push("색상 줄이 먼저 필요해요");
+      if (v.length !== 17) e.problems.push(`${v.length}자리예요`);
+      if (seen.has(v)) e.problems.push(`${seen.get(v)}번째 줄과 중복`);
+      else seen.set(v, li + 1);
+      const g = overrides[v] ? { code: overrides[v], model: (MODELS.find(m => m[0] === overrides[v]) || [0, overrides[v]])[1] } : guessModel(v);
+      e.code = g ? g.code : ""; e.model = g ? g.model : "";
+      if (!e.code && v.length === 17) e.problems.push("처음 보는 차대 앞자리라 모델을 골라 주세요");
+      out.push(e);
+    }
+  });
+  return out;
+}
+
+$("vlist").innerHTML = VENDORS.map(v => `<option value="${esc(v)}">`).join("");
+$("colors").innerHTML = COLORS.map(([n, h]) => `<button type="button" data-c="${esc(n)}"><i style="background:#${h}"></i>${esc(n)}</button>`).join("");
+const insertLine = t => {
+  const ta = $("src"); const s = ta.selectionStart ?? ta.value.length, v = ta.value;
+  const before = v.slice(0, s), after = v.slice(s);
+  const pre = before && !before.endsWith("\n") ? "\n" : "";
+  const ins = pre + t + "\n";
+  ta.value = before + ins + after.replace(/^\n/, "");
+  ta.focus(); ta.selectionStart = ta.selectionEnd = (before + ins).length;
+  update();
+};
+$("colors").addEventListener("click", e => { const b = e.target.closest("button"); if (b) insertLine(b.dataset.c); });
+$("putv").addEventListener("click", () => { const v = $("vendor").value.trim(); if (v) { insertLine(v); $("vendor").value = ""; } else $("vendor").focus(); });
+$("vendor").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("putv").click(); } });
+
+let entries = [];
+const save = () => { try { localStorage.setItem(KEY, $("src").value); localStorage.setItem(KEYM, JSON.stringify(overrides)); } catch (e) {} };
+let tmr = 0;
+$("src").addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(update, 250); });
+function update() { shareEdited = false; entries = parse($("src").value); save(); render(); }
+
+const swatch = color => (COLORS.find(c => c[0] === color) || [0, "FFFFFF"])[1];
+function render() {
+  const n = entries.length, bad = entries.filter(e => e.problems.length).length;
+  $("total").textContent = n ? `· ${n}대` : "";
+  const m = $("msg");
+  m.textContent = n ? (bad ? `확인 필요 ${bad}건 · 빨간 줄을 고쳐 주세요` : `${group(entries).length}개 대리점 · ${n}대 정리됨`) : "";
+  m.className = bad ? "bad" : "";
+  const ok = entries.filter(e => !e.problems.length);
+  const groups = group(entries);
+  if (!n) $("list").innerHTML = `<div class="empty">왼쪽에 적으면 여기에 대리점별로 정리돼요.</div>`;
+  else $("list").innerHTML = groups.map(g => {
+    const vc = vendorColor(g.name || "");
+    const rows = g.sections.flatMap(s => s.rows);
+    return `<div class="grp"><div><span class="sw" style="background:#${vc.hex}"></span>${esc(g.name || "(대리점 없음)")} <span>${rows.length}대 · 띠지 ${vc.label}</span></div>
+    <table><thead><tr><th>줄</th><th>차대번호</th><th>모델 / 차명</th><th>색상</th></tr></thead><tbody>${rows.map(e => {
+      const model = e.code ? `${esc(e.model)}<small>${esc(e.code)}</small>` : (e.vin.length === 17 ?
+        `<select data-vin="${esc(e.vin)}" aria-label="모델 선택"><option value="">모델 선택</option>${MODELS.map(([c, mm]) => `<option value="${esc(c)}">${esc(mm)} (${esc(c)})</option>`).join("")}</select>` : "");
+      return `<tr class="${e.problems.length ? "err" : ""}"><td>${e.line}</td><td class="vin">${esc(e.vin.slice(0, -4))}<b>${esc(e.vin.slice(-4))}</b>${e.expanded ? `<small class="exp">앞자리 자동</small>` : ""}${e.problems.length ? `<span class="note">${esc(e.problems.join(" · "))}</span>` : ""}</td>
+      <td class="m">${model}</td><td>${esc(e.color || "-")}</td></tr>`;
+    }).join("")}</tbody></table></div>`;
+  }).join("");
+  const st = strips(ok);
+  $("strips").innerHTML = st.length ? st.map(s => {
+    const vc = vendorColor(s.vendor); const dark = DARK.has(vc.hex);
+    return `<div class="strip"><h3 style="background:#${vc.hex};color:${dark ? "#fff" : "#111"}">${esc(s.vendor)}</h3>${s.parts.map(p => `<h4>${esc(p.model)} / ${esc(p.colors.join(", "))}</h4>
+      <table><tr><th>번호</th><th>차명</th><th>차대</th><th>색상</th></tr>${p.rows.map((e, i) => `<tr><td>${p.start + i}</td><td>${esc(e.code)}</td><td>${esc(e.vin.slice(-4))}</td><td style="background:#${swatch(e.color)}"></td></tr>`).join("")}</table>`).join("")}</div>`;
+  }).join("") : `<div class="empty" style="flex:1">정리된 차량이 띠지 모양으로 여기 보여요.</div>`;
+  if (!shareEdited) $("share").value = shareText(ok);
+}
+
+$("list").addEventListener("change", e => {
+  const t = e.target; if (!t.dataset.vin || !t.value) return;
+  overrides[t.dataset.vin] = t.value; update();
+});
+$("share").addEventListener("input", () => { shareEdited = true; });
+
+const omsg = (t, bad) => { $("omsg").textContent = t; $("omsg").style.color = bad ? "var(--err)" : "var(--mute)"; };
+
+$("clear").addEventListener("click", () => {
+  if (!$("src").value.trim()) return;
+  if ($("clear").dataset.arm !== "1") { $("clear").dataset.arm = "1"; $("clear").textContent = "한 번 더 누르면 지워요"; setTimeout(() => { $("clear").dataset.arm = ""; $("clear").textContent = "모두 지우기"; }, 3000); return; }
+  $("src").value = ""; overrides = {}; update(); $("clear").dataset.arm = ""; $("clear").textContent = "모두 지우기"; omsg("입력을 비웠어요.");
+});
+
+$("copy").addEventListener("click", async () => {
+  const t = $("share").value.trim();
+  if (!t) { omsg("복사할 차량이 없어요.", true); return; }
+  const bad = entries.filter(e => e.problems.length).length;
+  const warn = bad ? ` (확인 필요 ${bad}건은 빠졌어요)` : "";
+  try { await navigator.clipboard.writeText(t); omsg("문구를 복사했어요. 웍스 방에 붙여넣기(Ctrl+V) 하세요." + warn, !!bad); }
+  catch (e) { $("share").select(); let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} omsg(ok ? "문구를 복사했어요. 웍스 방에 붙여넣기(Ctrl+V) 하세요." + warn : "자동 복사가 막혔어요. 아래 문구가 선택돼 있으니 Ctrl+C로 복사해 주세요.", !ok || !!bad); }
+});
+
+// 일반 웹사이트용 파일 저장 (브라우저 다운로드)
+function downloadBlob(filename, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+let excelP = null;
+const loadExcel = () => excelP || (excelP = new Promise((res, rej) => {
+  const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
+  s.onload = () => res(window.ExcelJS); s.onerror = () => { excelP = null; rej(new Error("load")); };
+  document.head.appendChild(s);
+}));
+
+$("print").addEventListener("click", async () => {
+  const ok = entries.filter(e => !e.problems.length);
+  const bad = entries.length - ok.length;
+  if (!ok.length) { omsg("출력할 차량이 없어요.", true); return; }
+  const btn = $("print"); btn.disabled = true; btn.textContent = "띠지 만드는 중…";
+  try {
+    const X = await loadExcel();
+    const buf = await buildXlsx(X, ok);
+    const d = new Date(); const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+    const filename = `띠지_${ymd}.xlsx`;
+    downloadBlob(filename, new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    omsg(`${filename} 저장 완료 · 파일을 열고 Ctrl+P로 인쇄하세요.` + (bad ? ` (확인 필요 ${bad}건은 빠졌어요)` : ""), !!bad);
+  } catch (e) {
+    omsg(e && e.message === "load" ? "엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요." : "띠지 파일을 만들지 못했어요. 다시 눌러 주세요.", true);
+  } finally { btn.disabled = false; btn.textContent = "엑셀 저장"; }
+});
+
+// 인쇄용 띠지 (원본 엑셀 비율 그대로)
+function buildPrint(ok) {
+  const st = strips(ok);
+  const H0 = [9.26, 14.09, 14.09, 14.09, 14.09];
+  const pages = [];
+  for (let b = 0; b < st.length; b += PER_PAGE) pages.push(st.slice(b, b + PER_PAGE));
+  $("pa").innerHTML = pages.map(pg => `<div class="pg">${pg.map(s => {
+    const vc = vendorColor(s.vendor); const dark = DARK.has(vc.hex);
+    const rows = [`<div class="pr pv"><div class="call" style="background:#${vc.hex};color:${dark ? "#fff" : "#000"}">${esc(s.vendor)}</div></div>`, `<div class="pr"></div>`];
+    s.parts.forEach((p, pi) => {
+      if (pi) rows.push(`<div class="pr"></div>`);
+      rows.push(`<div class="pr pm"><div class="call">${esc(p.model)} / ${esc(p.colors.join(", "))}</div></div>`, `<div class="pr"></div>`);
+      rows.push(`<div class="pr ph"><div class="c1">번호</div><div class="c2">차명</div><div class="c3">차대</div><div class="c4">색상</div></div>`);
+      p.rows.forEach((e, i) => rows.push(`<div class="pr pd"><div class="c1">${p.start + i}</div><div class="c2">${esc(e.code)}</div><div class="c3">${esc(e.vin.slice(-4))}</div><div class="c4" style="background:#${swatch(e.color)}"></div></div>`));
+    });
+    return `<div class="ps">${rows.map((r, i) => r.replace('class="pr', `style="height:${i < 5 ? H0[i] : 14.09}mm" class="pr`)).join("")}</div>`;
+  }).join("")}</div>`).join("");
+}
+
+// 띠지 인쇄: 일반 웹사이트에서는 브라우저 인쇄 창을 바로 띄움
+$("direct").addEventListener("click", () => {
+  const ok = entries.filter(e => !e.problems.length);
+  if (!ok.length) { omsg("인쇄할 차량이 없어요.", true); return; }
+  buildPrint(ok);
+  const bad = entries.length - ok.length;
+  omsg("인쇄 창을 열었어요. 용지 A4·배율 100%·'배경 그래픽' 켜기를 확인하세요." + (bad ? ` (확인 필요 ${bad}건은 빠졌어요)` : ""), !!bad);
+  setTimeout(() => window.print(), 50);
+});
+
+update();
+}
+</script>
+</body>
+</html>

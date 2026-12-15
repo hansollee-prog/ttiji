@@ -81,11 +81,11 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
 
 #pa{display:none}
 @media print{
-  @page{size:A4 portrait;margin:15mm 10mm}
+  @page{size:A4 portrait;margin:0} /* 여백 0 → 브라우저 머리글·바닥글(날짜·제목·주소·쪽수) 안 찍힘 */
   body{background:#fff!important;color:#000!important;margin:0!important}
   header,main{display:none!important}
   #pa{display:block}
-  .pg{display:block;width:184mm;margin:0 auto;font-size:0;white-space:nowrap;font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;color:#000}
+  .pg{display:block;width:184mm;margin:0 auto;padding-top:15mm;font-size:0;white-space:nowrap;font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;color:#000}
   .pg+.pg{break-before:page;page-break-before:always}
   .ps{display:inline-block;vertical-align:top;width:85mm;white-space:normal}
   .ps+.ps{margin-left:14mm}
@@ -103,7 +103,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
 </style>
 </head>
 <body>
-<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.15</p></div></header>
+<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.15-2</p></div></header>
 
 <main>
 <section id="form" aria-label="입고 차량 입력">
@@ -451,7 +451,7 @@ $("print").addEventListener("click", async () => {
 // 인쇄용 띠지 (원본 엑셀 비율 그대로)
 function buildPrint(ok) {
   const st = strips(ok);
-  const H0 = [9.26, 14.09, 14.09, 14.09, 14.09];
+  const H0 = [9.26, 10, 14.09, 14.09, 14.09]; // 둘째 값 = 대리점 이름과 차종 제목 사이 간격(mm)
   const pages = [];
   for (let b = 0; b < st.length; b += PER_PAGE) pages.push(st.slice(b, b + PER_PAGE));
   $("pa").innerHTML = pages.map(pg => `<div class="pg">${pg.map(s => {

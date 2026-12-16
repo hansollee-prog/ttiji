@@ -83,7 +83,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
 @media print{
   @page{size:A4 portrait;margin:0} /* 여백 0 → 브라우저 머리글·바닥글(날짜·제목·주소·쪽수) 안 찍힘 */
   body{background:#fff!important;color:#000!important;margin:0!important}
-  header,main{display:none!important}
+  header,main,#pdfin{display:none!important}
   #pa{display:block}
   .pg{display:block;width:184mm;margin:0 auto;padding-top:15mm;font-size:0;white-space:nowrap;font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;color:#000}
   .pg+.pg{break-before:page;page-break-before:always}
@@ -103,7 +103,225 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
 </style>
 </head>
 <body>
-<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.15-2</p></div></header>
+<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.16-2 · PDF 입력</p></div></header>
+
+<!-- ── PDF로 입력 (추가 기능 · 기존 입력창은 그대로) ── -->
+<style>
+#pdfin{max-width:1240px;margin:20px auto 0;padding:0 16px}
+#pdfin .pin{border:2px dashed var(--acc);border-radius:12px;padding:16px 18px;display:grid;gap:12px}
+#pdfin h2{margin:0;font-size:20px}
+#pdfin .phead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+#pdfin .phead p{margin:0;font-size:14px;color:var(--mute)}
+#pdfin .prow{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:10px}
+@media(max-width:700px){#pdfin .prow{grid-template-columns:minmax(0,1fr)}}
+#pDrop{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px;text-align:center;padding:8px 12px}
+#pDrop.over{outline:3px solid var(--acc);background:light-dark(#e6f6ef,#0d2a1d)}
+#pDrop u{color:var(--acc);font-weight:700}
+#pMsg{margin:0;font-size:14px;color:var(--mute);min-height:1.2em}
+#pMsg.bad{color:var(--err);font-weight:500}
+#pLog table,#pCodeT{width:100%;border-collapse:collapse;font-size:14px}
+#pLog th,#pLog td,#pCodeT th,#pCodeT td{padding:5px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+#pLog th,#pCodeT th{font-size:12px;color:var(--mute);font-weight:500}
+#pLog td.vin{font-family:ui-monospace,Consolas,monospace}
+#pLog .ok{color:var(--acc);font-weight:700}#pLog .no{color:var(--err);font-weight:700}#pLog .wait{color:#b45309;font-weight:700}
+#pLog select,#pCodeT select,#pCodes select,#pCodes input{min-height:36px;padding:4px 8px;font-size:14px;width:auto}
+#pLog button,#pCodeT button,#pCodes button{min-height:36px;font-size:14px;padding:0 12px}
+#pLog label{font-size:12px;color:var(--mute);margin-left:6px;white-space:nowrap}
+#pCodes summary{cursor:pointer;font-weight:700;font-size:15px}
+#pCodes .hint{margin:6px 0;font-size:13px;color:var(--mute)}
+#pCodes .vrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#pCodes .vrow input{width:180px}
+</style>
+<section id="pdfin" aria-label="PDF로 입력">
+ <div class="pin">
+  <div class="phead"><h2>PDF로 입력</h2><p>대리점을 적고 제작증 PDF를 놓으면, 아래 입력칸에 대리점·색상·차대번호가 자동으로 추가돼요.</p></div>
+  <div class="prow">
+   <input id="pVendor" list="vlist" placeholder="대리점 이름 (먼저 입력)" autocomplete="off" aria-label="PDF 대리점 이름">
+   <label id="pDrop" tabindex="0">제작증 PDF를 여기에 끌어다 놓거나&nbsp;<u>눌러서 고르기</u>&nbsp;(여러 개 가능)<input id="pFile" type="file" accept="application/pdf,.pdf" multiple hidden></label>
+  </div>
+  <p id="pMsg" role="status"></p>
+  <div id="pLog"></div>
+  <details id="pCodes"><summary>색상 코드표 (<span id="pCodeN">0</span>개)</summary>
+   <p class="hint">제작증에 적힌 색상 코드(예: MBK, SM12)를 띠지 색상과 연결해요. 이 PC 브라우저에 저장돼요.</p>
+   <table id="pCodeT"></table>
+   <div class="vrow"><input id="pcCode" placeholder="코드 (예: MBK)" aria-label="색상 코드"><select id="pcColor" aria-label="띠지 색상"></select><button id="pcAdd" type="button">코드 추가</button></div>
+  </details>
+ </div>
+</section>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// 띠지 색상 이름(기존 색상 버튼과 같은 이름)
+const CNAMES = ["블랙","화이트","그레이","맷블랙","레드","블루","그린","옐로우","실버","베이지","다크마그마"];
+const ALIAS = {"검정":"블랙","검정색":"블랙","흑색":"블랙","흰색":"화이트","백색":"화이트","회색":"그레이","무광블랙":"맷블랙","매트블랙":"맷블랙","빨강":"레드","적색":"레드","파랑":"블루","청색":"블루","초록":"그린","녹색":"그린","노랑":"옐로우","은색":"실버"};
+const asColor = s => { const k = String(s || "").replace(/\s/g, ""); return CNAMES.includes(k) ? k : (ALIAS[k] || null); };
+const CKEY = "ttiji-colorcodes-v1";
+let codes = {};
+try { codes = JSON.parse(localStorage.getItem(CKEY) || "{}") || {}; } catch (e) {}
+const saveCodes = () => { try { localStorage.setItem(CKEY, JSON.stringify(codes)); } catch (e) {} };
+const colorOpts = sel => `<option value="">색상 선택</option>` + CNAMES.map(c => `<option${c === sel ? " selected" : ""}>${esc(c)}</option>`).join("");
+const pmsg = (t, bad) => { $("pMsg").textContent = t; $("pMsg").className = bad ? "bad" : ""; };
+
+// PDF 읽기 도구(pdf.js)는 처음 쓸 때만 불러옴
+let pdfP = null;
+const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/";
+const loadPdf = () => pdfP || (pdfP = new Promise((res, rej) => {
+  const s = document.createElement("script"); s.src = PDFJS + "pdf.min.js";
+  s.onload = () => { const L = window.pdfjsLib; if (!L) { pdfP = null; rej(new Error("load")); return; } L.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; res(L); };
+  s.onerror = () => { pdfP = null; rej(new Error("load")); };
+  document.head.appendChild(s);
+}));
+async function pdfText(file) {
+  const L = await loadPdf();
+  const doc = await L.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  let t = "";
+  for (let i = 1; i <= doc.numPages; i++) { const pg = await doc.getPage(i); const c = await pg.getTextContent(); t += c.items.map(x => x.str).join(" ") + "\n"; }
+  return t;
+}
+// 제작증에서 차대번호·색상 찾기
+function extract(t) {
+  const flat = t.replace(/\s+/g, " ");
+  let vin = null;
+  const m = flat.match(/차\s*대\s*번\s*호\s*[:：]?\s*([A-HJ-NPR-Z0-9]{17})(?![A-Z0-9])/i);
+  if (m) vin = m[1].toUpperCase();
+  if (!vin) { const all = flat.toUpperCase().match(/(?<![A-Z0-9])[A-HJ-NPR-Z0-9]{17}(?![A-Z0-9])/g) || []; vin = all.find(v => /\d/.test(v) && /[A-Z]/.test(v)) || null; }
+  let code = "", color = null;
+  const c = flat.match(/색\s*상\s*[:：]?\s*(\S+)/);
+  if (c) { const tok = c[1]; color = asColor(tok); if (!color && /^[A-Za-z0-9][A-Za-z0-9\-\/]{0,15}$/.test(tok)) code = tok.toUpperCase(); }
+  return { vin, code, color };
+}
+
+let log = [];   // {id,file,vendor,vin,code,color,status,note}
+let seq = 0;
+function addToSrc(vendor, color, vin) {
+  const ta = $("src");
+  const v = ta.value.replace(/\s+$/, "");
+  ta.value = (v ? v + "\n\n" : "") + vendor + "\n" + color + "\n" + vin + "\n";
+  ta.dispatchEvent(new Event("input", { bubbles: true }));
+}
+const inSrc = vin => $("src").value.toUpperCase().replace(/[\s\-]/g, "").includes(vin);
+function commit(it) {
+  if (inSrc(it.vin)) { it.status = "dup"; it.note = "이미 입력칸에 있어요"; return; }
+  addToSrc(it.vendor, it.color, it.vin); it.status = "ok"; it.note = "입력칸에 추가됨";
+}
+
+async function handle(files) {
+  const vendor = $("pVendor").value.trim();
+  const list = [...files].filter(f => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
+  if (!list.length) { pmsg("PDF 파일만 넣을 수 있어요.", true); return; }
+  if (!vendor) { pmsg("대리점 이름을 먼저 적어 주세요.", true); $("pVendor").focus(); return; }
+  pmsg(`PDF ${list.length}개 읽는 중…`);
+  let added = 0, wait = 0, fail = 0, dup = 0;
+  for (const f of list) {
+    const it = { id: ++seq, file: f.name, vendor, vin: "", code: "", color: "", status: "", note: "" };
+    try {
+      const r = extract(await pdfText(f));
+      it.vin = r.vin || ""; it.code = r.code;
+      if (!r.vin) { it.status = "fail"; it.note = "차대번호를 찾지 못했어요 (스캔본일 수 있어요)"; fail++; }
+      else {
+        it.color = r.color || (r.code && codes[r.code]) || "";
+        if (it.color) { commit(it); if (it.status === "ok") added++; else dup++; }
+        else { it.status = "wait"; it.note = r.code ? `코드표에 없는 색상 코드` : "색상을 찾지 못했어요"; wait++; }
+      }
+    } catch (e) { it.status = "fail"; it.note = e && e.message === "load" ? "PDF 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요." : "PDF를 읽지 못했어요"; fail++; }
+    log.unshift(it);
+  }
+  renderLog();
+  pmsg([added && `${added}대 추가`, dup && `${dup}대 이미 입력됨`, wait && `${wait}대 색상 선택 필요`, fail && `${fail}건 실패`].filter(Boolean).join(" · ") || "추가된 차량이 없어요.", !!(wait || fail || dup));
+}
+
+function renderLog() {
+  if (!log.length) { $("pLog").innerHTML = ""; return; }
+  const st = { ok: ["ok", "추가됨"], dup: ["no", "중복"], fail: ["no", "실패"], wait: ["wait", "색상 선택"] };
+  $("pLog").innerHTML = `<table><thead><tr><th>파일</th><th>대리점</th><th>차대번호</th><th>색상 코드</th><th>색상</th><th>상태</th></tr></thead><tbody>${log.slice(0, 50).map(it => {
+    const s = st[it.status] || ["", ""];
+    const colorCell = it.status === "wait"
+      ? `<select data-id="${it.id}" class="pc">${colorOpts("")}</select>${it.code ? `<label><input type="checkbox" class="pk" data-id="${it.id}" checked> 코드표에 저장</label>` : ""} <button type="button" class="pa" data-id="${it.id}">추가</button>`
+      : esc(it.color || "-");
+    return `<tr><td>${esc(it.file)}</td><td>${esc(it.vendor)}</td><td class="vin">${esc(it.vin || "-")}</td><td>${esc(it.code || "-")}</td><td>${colorCell}</td><td><span class="${s[0]}">${s[1]}</span> <small>${esc(it.note)}</small></td></tr>`;
+  }).join("")}</tbody></table><div style="text-align:right;margin-top:6px"><button type="button" id="pClear">목록 비우기</button></div>`;
+}
+$("pLog").addEventListener("click", e => {
+  if (e.target.id === "pClear") { log = []; renderLog(); pmsg(""); return; }
+  const b = e.target.closest(".pa"); if (!b) return;
+  const it = log.find(x => x.id === +b.dataset.id); if (!it) return;
+  const sel = $("pLog").querySelector(`.pc[data-id="${it.id}"]`); const color = sel && sel.value;
+  if (!color) { pmsg("색상을 골라 주세요.", true); sel && sel.focus(); return; }
+  const keep = $("pLog").querySelector(`.pk[data-id="${it.id}"]`);
+  if (it.code && keep && keep.checked) { codes[it.code] = color; saveCodes(); renderCodes(); }
+  it.color = color; commit(it);
+  // 같은 코드로 기다리던 다른 차량도 함께 처리
+  if (it.code && codes[it.code]) log.filter(x => x.status === "wait" && x.code === it.code).forEach(x => { x.color = codes[it.code]; commit(x); });
+  renderLog(); pmsg(it.status === "ok" ? "입력칸에 추가했어요." : it.note, it.status !== "ok");
+});
+
+function renderCodes() {
+  const keys = Object.keys(codes).sort();
+  $("pCodeN").textContent = keys.length;
+  $("pCodeT").innerHTML = keys.length ? `<thead><tr><th>색상 코드</th><th>띠지 색상</th><th></th></tr></thead><tbody>${keys.map(k => `<tr><td><b>${esc(k)}</b></td><td><select data-k="${esc(k)}" class="cc">${colorOpts(codes[k])}</select></td><td><button type="button" class="cd" data-k="${esc(k)}">삭제</button></td></tr>`).join("")}</tbody>` : `<tbody><tr><td style="color:var(--mute)">아직 등록된 코드가 없어요. 아래에서 추가하거나, PDF를 넣을 때 색상을 고르면 자동으로 저장돼요.</td></tr></tbody>`;
+}
+$("pCodeT").addEventListener("change", e => { const s = e.target.closest(".cc"); if (s && s.value) { codes[s.dataset.k] = s.value; saveCodes(); } });
+$("pCodeT").addEventListener("click", e => { const b = e.target.closest(".cd"); if (b) { delete codes[b.dataset.k]; saveCodes(); renderCodes(); } });
+$("pcColor").innerHTML = colorOpts("");
+$("pcAdd").addEventListener("click", () => {
+  const k = $("pcCode").value.trim().toUpperCase(), c = $("pcColor").value;
+  if (!k || !c) { pmsg("색상 코드와 띠지 색상을 둘 다 넣어 주세요.", true); return; }
+  codes[k] = c; saveCodes(); renderCodes(); $("pcCode").value = ""; $("pcColor").value = ""; pmsg(`${k} → ${c} 저장했어요.`);
+});
+$("pcCode").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("pcAdd").click(); } });
+
+const drop = $("pDrop");
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); handle(e.dataTransfer.files); });
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("pFile").click(); } });
+$("pFile").addEventListener("change", e => { handle(e.target.files); e.target.value = ""; });
+// 창 아무 데나 PDF를 떨어뜨려도 브라우저가 파일을 열어버리지 않게
+window.addEventListener("dragover", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
+window.addEventListener("drop", e => { if (e.target.closest && !e.target.closest("#pDrop") && e.dataTransfer && e.dataTransfer.files.length) e.preventDefault(); });
+renderCodes();
+}
+// ── 대리점 목록 펼침 (브라우저 기본 목록이 안 뜨는 PC용, 두 대리점 칸 공통)
+document.addEventListener("DOMContentLoaded", () => {
+  const css = document.createElement("style");
+  css.textContent = `.vdd{position:absolute;z-index:50;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.16);max-height:300px;overflow:auto;padding:4px 0;font-size:15px}
+  .vdd[hidden]{display:none}.vdd div{padding:7px 12px;cursor:pointer;white-space:nowrap}.vdd div.on,.vdd div:hover{background:var(--card);color:var(--acc);font-weight:700}.vdd p{margin:0;padding:8px 12px;color:var(--mute);font-size:13px}
+  input.vsel{padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}`;
+  document.head.appendChild(css);
+  const names = () => [...document.querySelectorAll("#vlist option")].map(o => o.value);
+  const norm = s => s.replace(/\s/g, "").toUpperCase();
+  const box = document.createElement("div"); box.className = "vdd"; box.hidden = true; box.setAttribute("role", "listbox");
+  document.body.appendChild(box);
+  let cur = null, items = [], act = -1;
+  const place = () => { const r = cur.getBoundingClientRect(); box.style.left = (r.left + scrollX) + "px"; box.style.top = (r.bottom + scrollY + 4) + "px"; box.style.minWidth = r.width + "px"; };
+  const show = inp => {
+    cur = inp; const q = norm(inp.value);
+    items = names().filter(n => !q || norm(n).includes(q)); act = -1;
+    box.innerHTML = items.length ? items.map((n, i) => `<div data-i="${i}" role="option">${n.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}</div>`).join("") : `<p>맞는 대리점이 없어요. 적은 이름 그대로 쓸 수 있어요.</p>`;
+    place(); box.hidden = false;
+  };
+  const hide = () => { box.hidden = true; act = -1; };
+  const mark = () => { [...box.children].forEach((d, i) => d.classList.toggle("on", i === act)); const d = box.children[act]; d && d.scrollIntoView({ block: "nearest" }); };
+  const pick = i => { if (!cur || i < 0 || i >= items.length) return; cur.value = items[i]; cur.dispatchEvent(new Event("input", { bubbles: true })); hide(); };
+  box.addEventListener("mousedown", e => e.preventDefault());
+  box.addEventListener("click", e => { const d = e.target.closest("[data-i]"); if (d) { pick(+d.dataset.i); cur && cur.focus(); } });
+  for (const inp of document.querySelectorAll('input[list="vlist"]')) {
+    inp.removeAttribute("list"); inp.classList.add("vsel");
+    inp.addEventListener("focus", () => show(inp));
+    inp.addEventListener("click", () => { if (box.hidden || cur !== inp) show(inp); });
+    inp.addEventListener("input", e => { if (e.isTrusted) show(inp); });
+    inp.addEventListener("blur", hide);
+    inp.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (box.hidden) show(inp); e.preventDefault(); if (items.length) { act = (act + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length; mark(); } }
+      else if (e.key === "Escape") hide();
+      else if (e.key === "Enter") { if (!box.hidden && act >= 0) pick(act); else hide(); }   // 고른 이름을 먼저 넣고, 기존 [대리점 넣기] 동작은 그대로 이어짐
+    }, true);
+  }
+  addEventListener("resize", () => { if (!box.hidden && cur) place(); });
+  addEventListener("scroll", () => { if (!box.hidden && cur) place(); }, true);
+});
+</script>
 
 <main>
 <section id="form" aria-label="입고 차량 입력">

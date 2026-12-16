@@ -103,7 +103,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
 </style>
 </head>
 <body>
-<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.16-2 · PDF 입력</p></div></header>
+<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.16-3 · PDF 입력 · 공용 코드표</p></div></header>
 
 <!-- ── PDF로 입력 (추가 기능 · 기존 입력창은 그대로) ── -->
 <style>
@@ -141,8 +141,8 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
   </div>
   <p id="pMsg" role="status"></p>
   <div id="pLog"></div>
-  <details id="pCodes"><summary>색상 코드표 (<span id="pCodeN">0</span>개)</summary>
-   <p class="hint">제작증에 적힌 색상 코드(예: MBK, SM12)를 띠지 색상과 연결해요. 이 PC 브라우저에 저장돼요.</p>
+  <details id="pCodes"><summary>색상 코드표 (<span id="pCodeN">0</span>개) <small id="pCodeS" style="font-weight:400"></small></summary>
+   <p class="hint">제작증에 적힌 색상 코드(예: MBK, SM12)를 띠지 색상과 연결해요. 공용으로 연결돼 있으면 여기서 추가·수정한 코드가 모든 직원에게 바로 적용돼요.</p>
    <table id="pCodeT"></table>
    <div class="vrow"><input id="pcCode" placeholder="코드 (예: MBK)" aria-label="색상 코드"><select id="pcColor" aria-label="띠지 색상"></select><button id="pcAdd" type="button">코드 추가</button></div>
   </details>
@@ -160,6 +160,32 @@ const CKEY = "ttiji-colorcodes-v1";
 let codes = {};
 try { codes = JSON.parse(localStorage.getItem(CKEY) || "{}") || {}; } catch (e) {}
 const saveCodes = () => { try { localStorage.setItem(CKEY, JSON.stringify(codes)); } catch (e) {} };
+// ── 공용 색상 코드표 (Supabase) · 아래 두 값을 채우면 모든 직원이 같은 코드표를 써요. 비어 있으면 이 PC에만 저장.
+const SUPA_URL = "https://uvwydbpexcobxzjpvtzv.supabase.co";   // 예: https://abcd1234.supabase.co
+const SUPA_KEY = "sb_publishable_5oubiRLHy_VKVw0vcGKWcg_BEB_8oGz";   // Publishable key(sb_publishable_…) 또는 anon public key
+const shared = !!(SUPA_URL && SUPA_KEY);
+const SBASE = SUPA_URL.replace(/\/+$/, "") + "/rest/v1/color_codes";
+let sharedOk = null; // null=확인 전, true=연결됨, false=실패
+const hdr = () => { const h = { apikey: SUPA_KEY, "Content-Type": "application/json" }; if (/^eyJ/.test(SUPA_KEY)) h.Authorization = "Bearer " + SUPA_KEY; return h; };
+async function pullCodes() {
+  if (!shared) return;
+  try {
+    const r = await fetch(SBASE + "?select=code,color", { headers: hdr(), cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const n = {}; (await r.json()).forEach(x => { if (x && x.code && x.color) n[String(x.code).toUpperCase()] = x.color; });
+    codes = n; saveCodes(); sharedOk = true;
+  } catch (e) { sharedOk = false; }
+  renderCodes();
+}
+async function setCode(k, c) {
+  codes[k] = c; saveCodes(); renderCodes();
+  if (!shared) return true;
+  try {
+    const r = await fetch(SBASE + "?on_conflict=code", { method: "POST", headers: { ...hdr(), Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify([{ code: k, color: c, updated_at: new Date().toISOString() }]) });
+    if (!r.ok) throw new Error(r.status);
+    sharedOk = true; renderCodes(); return true;
+  } catch (e) { sharedOk = false; renderCodes(); pmsg("공용 코드표에 저장하지 못했어요(이 PC에만 저장됨). 인터넷 연결을 확인해 주세요.", true); return false; }
+}
 const colorOpts = sel => `<option value="">색상 선택</option>` + CNAMES.map(c => `<option${c === sel ? " selected" : ""}>${esc(c)}</option>`).join("");
 const pmsg = (t, bad) => { $("pMsg").textContent = t; $("pMsg").className = bad ? "bad" : ""; };
 
@@ -212,6 +238,7 @@ async function handle(files) {
   if (!list.length) { pmsg("PDF 파일만 넣을 수 있어요.", true); return; }
   if (!vendor) { pmsg("대리점 이름을 먼저 적어 주세요.", true); $("pVendor").focus(); return; }
   pmsg(`PDF ${list.length}개 읽는 중…`);
+  await pullCodes(); // 다른 직원이 방금 추가한 코드까지 반영
   let added = 0, wait = 0, fail = 0, dup = 0;
   for (const f of list) {
     const it = { id: ++seq, file: f.name, vendor, vin: "", code: "", color: "", status: "", note: "" };
@@ -249,7 +276,7 @@ $("pLog").addEventListener("click", e => {
   const sel = $("pLog").querySelector(`.pc[data-id="${it.id}"]`); const color = sel && sel.value;
   if (!color) { pmsg("색상을 골라 주세요.", true); sel && sel.focus(); return; }
   const keep = $("pLog").querySelector(`.pk[data-id="${it.id}"]`);
-  if (it.code && keep && keep.checked) { codes[it.code] = color; saveCodes(); renderCodes(); }
+  if (it.code && keep && keep.checked) setCode(it.code, color);
   it.color = color; commit(it);
   // 같은 코드로 기다리던 다른 차량도 함께 처리
   if (it.code && codes[it.code]) log.filter(x => x.status === "wait" && x.code === it.code).forEach(x => { x.color = codes[it.code]; commit(x); });
@@ -259,15 +286,18 @@ $("pLog").addEventListener("click", e => {
 function renderCodes() {
   const keys = Object.keys(codes).sort();
   $("pCodeN").textContent = keys.length;
-  $("pCodeT").innerHTML = keys.length ? `<thead><tr><th>색상 코드</th><th>띠지 색상</th><th></th></tr></thead><tbody>${keys.map(k => `<tr><td><b>${esc(k)}</b></td><td><select data-k="${esc(k)}" class="cc">${colorOpts(codes[k])}</select></td><td><button type="button" class="cd" data-k="${esc(k)}">삭제</button></td></tr>`).join("")}</tbody>` : `<tbody><tr><td style="color:var(--mute)">아직 등록된 코드가 없어요. 아래에서 추가하거나, PDF를 넣을 때 색상을 고르면 자동으로 저장돼요.</td></tr></tbody>`;
+  $("pCodeS").textContent = !shared ? "이 PC에만 저장" : sharedOk === false ? "⚠ 공용 연결 안 됨 · 이 PC 저장본 사용" : sharedOk ? "모든 직원 공용" : "공용 · 불러오는 중…";
+  $("pCodeS").style.color = shared && sharedOk === false ? "var(--err)" : "var(--mute)";
+  $("pCodeT").innerHTML = keys.length ? `<thead><tr><th>색상 코드</th><th>띠지 색상</th><th></th></tr></thead><tbody>${keys.map(k => `<tr><td><b>${esc(k)}</b></td><td><select data-k="${esc(k)}" class="cc">${colorOpts(codes[k])}</select></td><td>${shared ? "" : `<button type="button" class="cd" data-k="${esc(k)}">삭제</button>`}</td></tr>`).join("")}</tbody>` : `<tbody><tr><td style="color:var(--mute)">아직 등록된 코드가 없어요. 아래에서 추가하거나, PDF를 넣을 때 색상을 고르면 자동으로 저장돼요.</td></tr></tbody>`;
 }
-$("pCodeT").addEventListener("change", e => { const s = e.target.closest(".cc"); if (s && s.value) { codes[s.dataset.k] = s.value; saveCodes(); } });
+$("pCodeT").addEventListener("change", async e => { const s = e.target.closest(".cc"); if (s && s.value && await setCode(s.dataset.k, s.value)) pmsg(`${s.dataset.k} → ${s.value}${shared ? " 공용 코드표에" : ""} 저장했어요.`); });
 $("pCodeT").addEventListener("click", e => { const b = e.target.closest(".cd"); if (b) { delete codes[b.dataset.k]; saveCodes(); renderCodes(); } });
 $("pcColor").innerHTML = colorOpts("");
 $("pcAdd").addEventListener("click", () => {
   const k = $("pcCode").value.trim().toUpperCase(), c = $("pcColor").value;
   if (!k || !c) { pmsg("색상 코드와 띠지 색상을 둘 다 넣어 주세요.", true); return; }
-  codes[k] = c; saveCodes(); renderCodes(); $("pcCode").value = ""; $("pcColor").value = ""; pmsg(`${k} → ${c} 저장했어요.`);
+  $("pcCode").value = ""; $("pcColor").value = "";
+  setCode(k, c).then(ok => { if (ok) pmsg(`${k} → ${c}${shared ? " 공용 코드표에" : ""} 저장했어요.`); });
 });
 $("pcCode").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("pcAdd").click(); } });
 
@@ -280,7 +310,8 @@ $("pFile").addEventListener("change", e => { handle(e.target.files); e.target.va
 // 창 아무 데나 PDF를 떨어뜨려도 브라우저가 파일을 열어버리지 않게
 window.addEventListener("dragover", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
 window.addEventListener("drop", e => { if (e.target.closest && !e.target.closest("#pDrop") && e.dataTransfer && e.dataTransfer.files.length) e.preventDefault(); });
-renderCodes();
+renderCodes(); pullCodes();
+$("pCodes").addEventListener("toggle", () => { if ($("pCodes").open) pullCodes(); });
 }
 // ── 대리점 목록 펼침 (브라우저 기본 목록이 안 뜨는 PC용, 두 대리점 칸 공통)
 document.addEventListener("DOMContentLoaded", () => {

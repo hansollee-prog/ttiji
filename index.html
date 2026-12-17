@@ -7,23 +7,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#111,#eef5f1);--mute:light-dark(#5b6560,#9fb2a8);--line:light-dark(#d9dfdc,#23352c);--card:light-dark(#f4f7f5,#0b2017);--acc:#00a86b;--acc2:light-dark(#ffd6e0,#5a2a36);--err:#d62839}
+/* 색상: 제작증·보험 신청 사이트와 같은 흑백 (2026-12-17) · 글꼴·모양은 그대로 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#595959,#b3b3b3);--line:light-dark(#d9d9d9,#3d3d3d);--panel:light-dark(#fff,#1a1a1a);--card:light-dark(#f5f5f5,#1f1f1f);--acc:light-dark(#111,#f2f2f2);--acc2:light-dark(#ebebeb,#383838);--err:#d62839}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 16px;font-weight:500}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
-input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;min-height:44px;width:100%}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--ink);background:transparent;padding:0 16px;font-weight:500}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+input,select,textarea{font-size:16px;border:1px solid var(--ink);border-radius:8px;background:var(--panel);padding:10px 12px;min-height:44px;width:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header{background:var(--acc);color:#fff;padding:18px 20px}
+header{background:var(--bg);color:var(--ink);padding:18px 20px;border-bottom:1px solid var(--line)}
 header div{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
 header h1{margin:0;font-size:32px;line-height:1.05;font-weight:900}
-header p{margin:0;font-size:15px;opacity:.92}
+header p{margin:0;font-size:15px;color:var(--mute)}
 main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
 
-#form{background:var(--card);border-radius:12px;padding:18px;display:grid;gap:12px;align-self:start}
+#form{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;align-self:start}
 @media(min-width:861px){#form{position:sticky;top:16px}}
 #form h2{margin:0;font-size:20px;line-height:1.2}
 .how{margin:0;font-size:14px;color:var(--mute);line-height:1.6}
@@ -43,10 +44,9 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
 #out{display:grid;gap:20px;align-content:start}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .bar h2{margin:0 auto 0 0;font-size:22px;line-height:1.1}
-#direct{background:#111;color:#fff;border-color:#111;font-weight:700}
+#direct{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 #print{font-weight:500}
-@media(prefers-color-scheme:dark){#print{background:#fff;color:#111}}
-#copy{background:var(--acc2);border-color:var(--acc2);font-weight:700}
+#copy{background:var(--acc2);border-color:var(--ink);font-weight:700}
 #total{font-size:15px;color:var(--mute)}
 .empty{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--mute)}
 
@@ -63,7 +63,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
 .strip td:nth-child(3){font-weight:700}
 .strip td:last-child,.strip th:last-child{width:40px}
 
-.grp{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.grp{border:1px solid var(--line);background:var(--panel);border-radius:12px;overflow:hidden}
 .grp>div:first-child{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--card);font-weight:700;flex-wrap:wrap}
 .grp>div:first-child span{color:var(--mute);font-weight:400;font-size:14px}
 .grp table{width:100%;border-collapse:collapse}
@@ -103,19 +103,19 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
 </style>
 </head>
 <body>
-<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.16-3 · PDF 입력 · 공용 코드표</p></div></header>
+<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.17 · PDF 입력 · 공용 코드표</p></div></header>
 
 <!-- ── PDF로 입력 (추가 기능 · 기존 입력창은 그대로) ── -->
 <style>
 #pdfin{max-width:1240px;margin:20px auto 0;padding:0 16px}
-#pdfin .pin{border:2px dashed var(--acc);border-radius:12px;padding:16px 18px;display:grid;gap:12px}
+#pdfin .pin{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:16px 18px;display:grid;gap:12px}
 #pdfin h2{margin:0;font-size:20px}
 #pdfin .phead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
 #pdfin .phead p{margin:0;font-size:14px;color:var(--mute)}
 #pdfin .prow{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:10px}
 @media(max-width:700px){#pdfin .prow{grid-template-columns:minmax(0,1fr)}}
-#pDrop{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px;text-align:center;padding:8px 12px}
-#pDrop.over{outline:3px solid var(--acc);background:light-dark(#e6f6ef,#0d2a1d)}
+#pDrop{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px dashed var(--ink);border-radius:8px;background:var(--panel);cursor:pointer;font-size:15px;text-align:center;padding:8px 12px}
+#pDrop.over{outline:3px solid var(--ink);background:var(--acc2)}
 #pDrop u{color:var(--acc);font-weight:700}
 #pMsg{margin:0;font-size:14px;color:var(--mute);min-height:1.2em}
 #pMsg.bad{color:var(--err);font-weight:500}
@@ -316,7 +316,7 @@ $("pCodes").addEventListener("toggle", () => { if ($("pCodes").open) pullCodes()
 // ── 대리점 목록 펼침 (브라우저 기본 목록이 안 뜨는 PC용, 두 대리점 칸 공통)
 document.addEventListener("DOMContentLoaded", () => {
   const css = document.createElement("style");
-  css.textContent = `.vdd{position:absolute;z-index:50;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.16);max-height:300px;overflow:auto;padding:4px 0;font-size:15px}
+  css.textContent = `.vdd{position:absolute;z-index:50;background:var(--bg);color:var(--ink);border:1px solid var(--ink);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.16);max-height:300px;overflow:auto;padding:4px 0;font-size:15px}
   .vdd[hidden]{display:none}.vdd div{padding:7px 12px;cursor:pointer;white-space:nowrap}.vdd div.on,.vdd div:hover{background:var(--card);color:var(--acc);font-weight:700}.vdd p{margin:0;padding:8px 12px;color:var(--mute);font-size:13px}
   input.vsel{padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}`;
   document.head.appendChild(css);

@@ -103,7 +103,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
 </style>
 </head>
 <body>
-<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.17 · PDF 입력 · 공용 코드표</p></div></header>
+<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.18 · PDF 입력 · 공용 코드표</p></div></header>
 
 <!-- ── PDF로 입력 (추가 기능 · 기존 입력창은 그대로) ── -->
 <style>
@@ -288,10 +288,26 @@ function renderCodes() {
   $("pCodeN").textContent = keys.length;
   $("pCodeS").textContent = !shared ? "이 PC에만 저장" : sharedOk === false ? "⚠ 공용 연결 안 됨 · 이 PC 저장본 사용" : sharedOk ? "모든 직원 공용" : "공용 · 불러오는 중…";
   $("pCodeS").style.color = shared && sharedOk === false ? "var(--err)" : "var(--mute)";
-  $("pCodeT").innerHTML = keys.length ? `<thead><tr><th>색상 코드</th><th>띠지 색상</th><th></th></tr></thead><tbody>${keys.map(k => `<tr><td><b>${esc(k)}</b></td><td><select data-k="${esc(k)}" class="cc">${colorOpts(codes[k])}</select></td><td>${shared ? "" : `<button type="button" class="cd" data-k="${esc(k)}">삭제</button>`}</td></tr>`).join("")}</tbody>` : `<tbody><tr><td style="color:var(--mute)">아직 등록된 코드가 없어요. 아래에서 추가하거나, PDF를 넣을 때 색상을 고르면 자동으로 저장돼요.</td></tr></tbody>`;
+  $("pCodeT").innerHTML = keys.length ? `<thead><tr><th>색상 코드</th><th>띠지 색상</th><th></th></tr></thead><tbody>${keys.map(k => `<tr><td><b>${esc(k)}</b></td><td><select data-k="${esc(k)}" class="cc">${colorOpts(codes[k])}</select></td><td><button type="button" class="cd" data-k="${esc(k)}">삭제</button></td></tr>`).join("")}</tbody>` : `<tbody><tr><td style="color:var(--mute)">아직 등록된 코드가 없어요. 아래에서 추가하거나, PDF를 넣을 때 색상을 고르면 자동으로 저장돼요.</td></tr></tbody>`;
 }
 $("pCodeT").addEventListener("change", async e => { const s = e.target.closest(".cc"); if (s && s.value && await setCode(s.dataset.k, s.value)) pmsg(`${s.dataset.k} → ${s.value}${shared ? " 공용 코드표에" : ""} 저장했어요.`); });
-$("pCodeT").addEventListener("click", e => { const b = e.target.closest(".cd"); if (b) { delete codes[b.dataset.k]; saveCodes(); renderCodes(); } });
+// 삭제: 한 번 더 눌러야 지워짐. 공용이면 모든 직원 코드표에서 지워짐
+async function delCode(k) {
+  if (shared) {
+    try {
+      const r = await fetch(SBASE + "?code=eq." + encodeURIComponent(k), { method: "DELETE", headers: { ...hdr(), Prefer: "return=representation" } });
+      if (!r.ok) throw new Error(r.status);
+      const gone = await r.json().catch(() => []);
+      if (!Array.isArray(gone) || !gone.length) { pmsg("공용 코드표에서 지우지 못했어요. Supabase에 삭제 허용 설정(SQL)이 필요해요.", true); await pullCodes(); return; }
+    } catch (e) { pmsg("공용 코드표에서 지우지 못했어요. 인터넷 연결을 확인해 주세요.", true); return; }
+  }
+  delete codes[k]; saveCodes(); renderCodes(); pmsg(`${k} 코드를 삭제했어요.`);
+}
+$("pCodeT").addEventListener("click", e => {
+  const b = e.target.closest(".cd"); if (!b) return;
+  if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "한 번 더 누르면 삭제"; b.style.color = "var(--err)"; setTimeout(() => { if (b.isConnected) { b.dataset.arm = ""; b.textContent = "삭제"; b.style.color = ""; } }, 3000); return; }
+  delCode(b.dataset.k);
+});
 $("pcColor").innerHTML = colorOpts("");
 $("pcAdd").addEventListener("click", () => {
   const k = $("pcCode").value.trim().toUpperCase(), c = $("pcColor").value;

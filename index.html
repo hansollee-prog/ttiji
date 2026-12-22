@@ -6,29 +6,27 @@
 <title>제작증 입고 띠지</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-/* 디자인: 보험 처리 대기열 사이트와 같게 (2026-12-21) · 흰 바탕, 남색 글씨, 파란 강조, Pretendard. 인쇄 모양은 그대로 */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f141c);--ink:light-dark(#0F1726,#eef1f6);--mute:light-dark(#5B6472,#a3acb9);--line:light-dark(#E4E8EE,#2a313c);--panel:light-dark(#fff,#151b24);--card:light-dark(#F5F7FA,#1c232e);--acc:light-dark(#204CC5,#7c9bff);--acc2:light-dark(#eaf0ff,#1f2a44);--err:light-dark(#B4361F,#ff8a70)}
+/* 색상: 제작증·보험 신청 사이트와 같은 흑백 (2026-12-17) · 글꼴·모양은 그대로 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#595959,#b3b3b3);--line:light-dark(#d9d9d9,#3d3d3d);--panel:light-dark(#fff,#1a1a1a);--card:light-dark(#f5f5f5,#1f1f1f);--acc:light-dark(#111,#f2f2f2);--acc2:light-dark(#ebebeb,#383838);--err:#d62839}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:42px;border-radius:10px;border:1px solid transparent;background:var(--card);padding:0 16px;font-weight:700;transition:filter .12s,background .12s,color .12s,border-color .12s}
-button:hover{background:light-dark(#eaeef4,#252d39)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-input,select,textarea{font-size:16px;border:1px solid light-dark(#d5dbe4,#3a434f);border-radius:10px;background:var(--panel);padding:10px 12px;min-height:44px;width:100%}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--ink);background:transparent;padding:0 16px;font-weight:500}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+input,select,textarea{font-size:16px;border:1px solid var(--ink);border-radius:8px;background:var(--panel);padding:10px 12px;min-height:44px;width:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header{background:var(--bg);color:var(--ink);padding:28px 20px 20px;border-bottom:1px solid var(--line)}
+header{background:var(--bg);color:var(--ink);padding:18px 20px;border-bottom:1px solid var(--line)}
 header div{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
-header h1{margin:0;font-size:clamp(30px,4vw,40px);line-height:1.12;font-weight:800;letter-spacing:-.035em}
+header h1{margin:0;font-size:32px;line-height:1.05;font-weight:900}
 header p{margin:0;font-size:15px;color:var(--mute)}
 main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
 
-#form{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;align-self:start}
+#form{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;align-self:start}
 @media(min-width:861px){#form{position:sticky;top:16px}}
-#form h2{margin:0;font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-.03em}
+#form h2{margin:0;font-size:20px;line-height:1.2}
 .how{margin:0;font-size:14px;color:var(--mute);line-height:1.6}
 .how b{color:var(--ink)}
 #src{min-height:340px;font-family:ui-monospace,Consolas,monospace;font-size:15px;line-height:1.6;letter-spacing:.02em;resize:vertical}
@@ -36,22 +34,21 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
 .ins span{font-size:13px;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:38px;padding:0 10px;display:flex;gap:6px;align-items:center;font-size:14px}
-.chips button{background:var(--panel);border-color:var(--line)}
 .chips button i{width:12px;height:12px;border-radius:3px;border:1px solid #888}
 .vrow{display:flex;gap:6px}
 .vrow button{flex:none;font-size:14px}
 .sw{flex:none;width:18px;height:18px;border-radius:4px;border:1px solid var(--line);display:inline-block}
 #msg{font-size:14px;color:var(--mute);min-height:1.4em;margin:0}
-#msg.bad{color:var(--err);font-weight:600}
+#msg.bad{color:var(--err);font-weight:500}
 
 #out{display:grid;gap:20px;align-content:start}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.bar h2{margin:0 auto 0 0;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.03em}
-#direct{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}#direct:hover{filter:brightness(.92)}
+.bar h2{margin:0 auto 0 0;font-size:22px;line-height:1.1}
+#direct{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 #print{font-weight:500}
-#copy{background:var(--panel);border-color:var(--line);font-weight:700}#copy:hover{border-color:var(--acc);color:var(--acc)}
+#copy{background:var(--acc2);border-color:var(--ink);font-weight:700}
 #total{font-size:15px;color:var(--mute)}
-.empty{border:0;background:var(--card);border-radius:12px;padding:28px;text-align:center;color:var(--mute)}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--mute)}
 
 .strips{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;align-items:flex-start}
 .strip{flex:none;width:236px;background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:10px 10px 12px;font-size:13px}
@@ -66,12 +63,12 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
 .strip td:nth-child(3){font-weight:700}
 .strip td:last-child,.strip th:last-child{width:40px}
 
-.grp{border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden}
+.grp{border:1px solid var(--line);background:var(--panel);border-radius:12px;overflow:hidden}
 .grp>div:first-child{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--card);font-weight:700;flex-wrap:wrap}
 .grp>div:first-child span{color:var(--mute);font-weight:400;font-size:14px}
 .grp table{width:100%;border-collapse:collapse}
 .grp td,.grp th{padding:6px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:middle;font-size:15px}
-.grp th{font-size:13px;color:var(--mute);font-weight:700;background:var(--card)}
+.grp th{font-size:13px;color:var(--mute);font-weight:500}
 .grp td.vin{font-family:ui-monospace,Consolas,monospace;letter-spacing:.02em;overflow-wrap:anywhere}
 .grp td.vin b{background:var(--acc2);padding:0 2px;border-radius:3px}
 .grp tr.err td.vin{color:var(--err)}
@@ -86,7 +83,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
 @media print{
   @page{size:A4 portrait;margin:0} /* 여백 0 → 브라우저 머리글·바닥글(날짜·제목·주소·쪽수) 안 찍힘 */
   body{background:#fff!important;color:#000!important;margin:0!important}
-  header,main,#pdfin{display:none!important}
+  header,main,#pdfin,#certs{display:none!important}
   #pa{display:block}
   .pg{display:block;width:184mm;margin:0 auto;padding-top:15mm;font-size:0;white-space:nowrap;font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;color:#000}
   .pg+.pg{break-before:page;page-break-before:always}
@@ -106,19 +103,19 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
 </style>
 </head>
 <body>
-<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.18 · PDF 입력 · 공용 코드표</p></div></header>
+<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.22 · PDF 입력 · 공용 코드표 · 인증서 출력</p></div></header>
 
 <!-- ── PDF로 입력 (추가 기능 · 기존 입력창은 그대로) ── -->
 <style>
 #pdfin{max-width:1240px;margin:20px auto 0;padding:0 16px}
-#pdfin .pin{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:16px 18px;display:grid;gap:12px}
-#pdfin h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.03em}
+#pdfin .pin{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:16px 18px;display:grid;gap:12px}
+#pdfin h2{margin:0;font-size:20px}
 #pdfin .phead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
 #pdfin .phead p{margin:0;font-size:14px;color:var(--mute)}
 #pdfin .prow{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:10px}
 @media(max-width:700px){#pdfin .prow{grid-template-columns:minmax(0,1fr)}}
-#pDrop{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px dashed light-dark(#b9c3d3,#4a5462);border-radius:10px;background:var(--card);cursor:pointer;font-size:15px;text-align:center;padding:8px 12px}
-#pDrop.over{outline:2px solid var(--acc);background:var(--acc2)}
+#pDrop{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px dashed var(--ink);border-radius:8px;background:var(--panel);cursor:pointer;font-size:15px;text-align:center;padding:8px 12px}
+#pDrop.over{outline:3px solid var(--ink);background:var(--acc2)}
 #pDrop u{color:var(--acc);font-weight:700}
 #pMsg{margin:0;font-size:14px;color:var(--mute);min-height:1.2em}
 #pMsg.bad{color:var(--err);font-weight:500}
@@ -370,6 +367,210 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   addEventListener("resize", () => { if (!box.hidden && cur) place(); });
   addEventListener("scroll", () => { if (!box.hidden && cur) place(); }, true);
+});
+</script>
+
+<!-- ── 인증서 출력 (배출가스 2장 + 소음 2장, 추가 기능 · 기존 작업창은 그대로) ── -->
+<style>
+#certs{max-width:1240px;margin:16px auto 0;padding:0 16px}
+#certs .pin{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:16px 18px;display:grid;gap:12px}
+#certs h2{margin:0;font-size:20px}
+#certs .phead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+#certs .phead p{margin:0;font-size:14px;color:var(--mute)}
+#certs table{width:100%;border-collapse:collapse;font-size:14px}
+#certs th,#certs td{padding:6px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+#certs th{font-size:12px;color:var(--mute);font-weight:500}
+#certs td small{color:var(--mute);font-size:12px;margin-left:4px}
+#certs input[type=number]{width:72px;min-height:36px;padding:4px 8px;font-size:15px;text-align:center}
+#certs select{min-height:38px;padding:4px 8px;font-size:14px;width:auto}
+#certs button{min-height:38px;font-size:14px;padding:0 12px}
+#certs .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#cPrint{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+#cMsg{margin:0;font-size:14px;color:var(--mute);min-height:1.2em}
+#cMsg.bad{color:var(--err);font-weight:500}
+#certs .has{font-weight:700}#certs .none{color:var(--err)}
+#cAdmin summary{cursor:pointer;font-weight:700;font-size:15px}
+#cDrop{display:flex;align-items:center;justify-content:center;min-height:52px;border:1px dashed var(--ink);border-radius:8px;cursor:pointer;font-size:14px;text-align:center;padding:8px 12px;margin:8px 0}
+#cDrop.over{outline:3px solid var(--ink);background:var(--acc2)}
+#cDrop u{font-weight:700}
+</style>
+<section id="certs" aria-label="인증서 출력">
+ <div class="pin">
+  <div class="phead"><h2>인증서 출력</h2><p>차종별 배출가스 2장 + 소음 2장(파일 1~4쪽)을 묶어서 한 번에 인쇄해요.</p></div>
+  <table><thead><tr><th>차종</th><th>이번 입고</th><th>인증서</th><th>매수(묶음)</th><th></th></tr></thead><tbody id="cRows"></tbody></table>
+  <div class="row">
+   <select id="cAddSel" aria-label="차종 직접 추가"></select><button type="button" id="cAdd">차종 추가</button>
+   <span style="flex:1"></span>
+   <button type="button" id="cPrint">인증서 인쇄</button>
+  </div>
+  <p id="cMsg" role="status"></p>
+  <details id="cAdmin"><summary>인증서 등록·교체 (<span id="cHasN">0</span>개 등록됨)</summary>
+   <label id="cDrop" tabindex="0">인증서 PDF를 끌어다 놓거나&nbsp;<u>눌러서 고르기</u>&nbsp;· 파일 이름(예: ADV350인증서)으로 차종을 자동으로 찾아요<input id="cFile" type="file" accept="application/pdf,.pdf" multiple hidden></label>
+   <table><thead><tr><th>차종</th><th>차명 코드</th><th>등록 상태</th><th></th></tr></thead><tbody id="cAll"></tbody></table>
+   <input id="cOne" type="file" accept="application/pdf,.pdf" hidden>
+  </details>
+ </div>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const T = window.__ttiji; if (!T) return;
+  // Supabase (색상 코드표와 같은 프로젝트) · 인증서 보관함 이름: certs
+  const SUPA_URL = "https://uvwydbpexcobxzjpvtzv.supabase.co";
+  const SUPA_KEY = "sb_publishable_5oubiRLHy_VKVw0vcGKWcg_BEB_8oGz";
+  const ST = SUPA_URL.replace(/\/+$/, "") + "/storage/v1";
+  const BUCKET = "certs";
+  const hdr = extra => { const h = { apikey: SUPA_KEY, ...(extra || {}) }; if (/^eyJ/.test(SUPA_KEY)) h.Authorization = "Bearer " + SUPA_KEY; return h; };
+  const MODELS = T.models;                       // [[차명코드, 차종], ...] 띠지 사이트와 같은 목록
+  const nameOf = code => (MODELS.find(m => m[0] === code) || [0, code])[1];
+  const keyOf = code => code.replace(/[^A-Za-z0-9-]/g, "_") + ".pdf";
+  const cmsg = (t, bad) => { $("cMsg").textContent = t; $("cMsg").className = bad ? "bad" : ""; };
+  let files = {};      // 저장 파일 이름 → {updated}
+  let listOk = null;
+  let copies = {};     // 차명코드 → 매수
+  let extra = [];      // 직접 추가한 차명코드
+
+  const has = code => !!files[keyOf(code)];
+  async function loadList() {
+    try {
+      const r = await fetch(ST + "/object/list/" + BUCKET, { method: "POST", headers: hdr({ "Content-Type": "application/json" }), body: JSON.stringify({ prefix: "", limit: 500, offset: 0, sortBy: { column: "name", order: "asc" } }), cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      const n = {}; (await r.json()).forEach(o => { if (o && o.name && /\.pdf$/i.test(o.name)) n[o.name] = { updated: o.updated_at || o.created_at || "" }; });
+      files = n; listOk = true;
+    } catch (e) { listOk = false; }
+    renderAll(); renderRows();
+  }
+
+  // 이번 입고분 차종 (빨간 줄 제외)
+  function current() {
+    const m = new Map();
+    for (const e of T.entries()) { if (e.problems.length || !e.code) continue; m.set(e.code, (m.get(e.code) || 0) + 1); }
+    return m;
+  }
+  function renderRows() {
+    const cur = current();
+    const codes = [...cur.keys(), ...extra.filter(c => !cur.has(c))];
+    if (!codes.length) { $("cRows").innerHTML = `<tr><td colspan="5" style="color:var(--mute)">입고 목록에 차량을 넣으면 필요한 차종이 여기 자동으로 나와요. 아래에서 차종을 직접 추가할 수도 있어요.</td></tr>`; }
+    else $("cRows").innerHTML = codes.map(c => {
+      const ok = has(c), n = cur.get(c) || 0;
+      if (copies[c] == null) copies[c] = 1;
+      return `<tr><td><b>${esc(nameOf(c))}</b><small>${esc(c)}</small></td><td>${n ? n + "대" : "-"}</td>
+        <td class="${ok ? "has" : "none"}">${ok ? "등록됨" : (listOk === false ? "확인 안 됨" : "없음 · 아래에서 등록")}</td>
+        <td><input type="number" min="0" max="99" step="1" value="${copies[c]}" data-c="${esc(c)}" class="cq" aria-label="${esc(nameOf(c))} 매수" ${ok ? "" : "disabled"}></td>
+        <td>${ok ? `<button type="button" class="cv" data-c="${esc(c)}">미리보기</button>` : ""}${!n ? ` <button type="button" class="cx" data-c="${esc(c)}">빼기</button>` : ""}</td></tr>`;
+    }).join("");
+    $("cAddSel").innerHTML = `<option value="">차종 직접 추가…</option>` + MODELS.filter(m => !codes.includes(m[0])).map(m => `<option value="${esc(m[0])}">${esc(m[1])} (${esc(m[0])})${has(m[0]) ? "" : " · 인증서 없음"}</option>`).join("");
+  }
+  function renderAll() {
+    const reg = MODELS.filter(m => has(m[0]));
+    $("cHasN").textContent = reg.length;
+    const order = [...reg, ...MODELS.filter(m => !has(m[0]))];
+    $("cAll").innerHTML = (listOk === false ? `<tr><td colspan="4" class="none">인증서 보관함에 연결하지 못했어요. 인터넷 연결이나 Supabase 설정(SQL)을 확인해 주세요.</td></tr>` : "") +
+      order.map(([c, n]) => { const f = files[keyOf(c)]; return `<tr><td><b>${esc(n)}</b></td><td>${esc(c)}</td><td class="${f ? "has" : "none"}">${f ? "등록됨" + (f.updated ? ` <small>${esc(f.updated.slice(0, 10))}</small>` : "") : "없음"}</td><td><button type="button" class="cu" data-c="${esc(c)}">${f ? "교체" : "등록"}</button></td></tr>`; }).join("");
+  }
+
+  // 파일 이름 → 차명코드 (예: "ADV350인증서", "비전 110 인증서", "존테스368 인증서")
+  const norm = s => String(s).toUpperCase().replace(/\.PDF$/, "").replace(/인증서|\s|[_\-()]/g, "");
+  function matchCode(fname) {
+    const f = norm(fname); if (!f) return null;
+    const byName = MODELS.map(([c, n]) => [c, norm(n), norm(c)]);
+    let hit = byName.find(x => x[1] === f) || byName.find(x => x[2] === f);
+    if (!hit) { const cand = byName.filter(x => x[1].startsWith(f) || f.startsWith(x[1])).sort((a, b) => b[1].length - a[1].length); hit = cand[0]; }
+    return hit ? hit[0] : null;
+  }
+
+  // pdf-lib (PDF 묶기·쪽 뽑기) 처음 쓸 때만 불러옴
+  let libP = null;
+  const loadLib = () => libP || (libP = new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+    s.onload = () => window.PDFLib ? res(window.PDFLib) : (libP = null, rej(new Error("load")));
+    s.onerror = () => { libP = null; rej(new Error("load")); }; document.head.appendChild(s);
+  }));
+
+  async function upload(code, file) {
+    const L = await loadLib();
+    const doc = await L.PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
+    const pages = doc.getPageCount();
+    const r = await fetch(ST + "/object/" + BUCKET + "/" + encodeURIComponent(keyOf(code)), { method: "POST", headers: hdr({ "Content-Type": "application/pdf", "x-upsert": "true", "cache-control": "60" }), body: file });
+    if (!r.ok) throw new Error("up" + r.status);
+    return pages;
+  }
+  async function uploadMany(list, forced) {
+    const fl = [...list].filter(f => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
+    if (!fl.length) { cmsg("PDF 파일만 올릴 수 있어요.", true); return; }
+    const done = [], bad = [];
+    for (const f of fl) {
+      const code = forced || matchCode(f.name);
+      if (!code) { bad.push(`${f.name}: 차종을 못 찾았어요 (목록의 [등록] 버튼으로 직접 올려 주세요)`); continue; }
+      cmsg(`${nameOf(code)} 인증서 올리는 중…`);
+      try { const p = await upload(code, f); done.push(`${nameOf(code)}${p < 4 ? `(⚠ ${p}쪽뿐)` : ""}`); }
+      catch (e) { bad.push(`${f.name}: ${e && e.message === "load" ? "PDF 도구를 불러오지 못했어요" : String(e && e.message).startsWith("up") ? "보관함에 올리지 못했어요 (Supabase 설정 확인)" : "PDF를 읽지 못했어요"}`); }
+    }
+    await loadList();
+    cmsg([done.length && `등록 완료: ${done.join(", ")}`, ...bad].filter(Boolean).join(" · "), !!bad.length);
+  }
+
+  // 인쇄용 PDF 만들기: 차종마다 1~4쪽 × 매수
+  async function buildPdf(list) {
+    const L = await loadLib();
+    const out = await L.PDFDocument.create();
+    const warn = [];
+    for (const [code, n] of list) {
+      const f = files[keyOf(code)];
+      const r = await fetch(ST + "/object/public/" + BUCKET + "/" + encodeURIComponent(keyOf(code)) + "?v=" + encodeURIComponent(f && f.updated || Date.now()));
+      if (!r.ok) throw new Error("get " + nameOf(code));
+      const src = await L.PDFDocument.load(await r.arrayBuffer(), { ignoreEncryption: true });
+      const cnt = Math.min(4, src.getPageCount()); if (cnt < 4) warn.push(`${nameOf(code)} ${cnt}쪽`);
+      const idx = [...Array(cnt).keys()];
+      for (let k = 0; k < n; k++) (await out.copyPages(src, idx)).forEach(p => out.addPage(p));
+    }
+    return { bytes: await out.save(), pages: out.getPageCount(), warn };
+  }
+  function printBlob(bytes) {
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    window.__ttijiCertUrl = url;
+    const old = document.getElementById("cFrame"); if (old) old.remove();
+    const fr = document.createElement("iframe"); fr.id = "cFrame"; fr.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
+    fr.onload = () => { setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { window.open(url, "_blank"); } }, 300); };
+    fr.src = url; document.body.appendChild(fr);
+  }
+
+  $("cPrint").addEventListener("click", async () => {
+    const cur = current();
+    const codes = [...cur.keys(), ...extra.filter(c => !cur.has(c))];
+    const list = codes.filter(c => has(c) && (copies[c] || 0) > 0).map(c => [c, Math.min(99, copies[c])]);
+    const missing = codes.filter(c => !has(c)).map(nameOf);
+    if (!list.length) { cmsg(missing.length ? `인쇄할 인증서가 없어요. 미등록: ${missing.join(", ")}` : "인쇄할 차종이 없어요. 입고 목록을 넣거나 차종을 추가해 주세요.", true); return; }
+    const b = $("cPrint"); b.disabled = true; b.textContent = "인증서 묶는 중…";
+    try {
+      const r = await buildPdf(list); window.__ttijiCertPages = r.pages;
+      printBlob(r.bytes);
+      cmsg(`${list.map(([c, n]) => `${nameOf(c)} ${n}묶음`).join(", ")} · 총 ${r.pages}장 인쇄 창을 열었어요.` + (missing.length ? ` (인증서 없음: ${missing.join(", ")})` : "") + (r.warn.length ? ` ⚠ 4쪽보다 짧은 파일: ${r.warn.join(", ")}` : ""), !!(missing.length || r.warn.length));
+    } catch (e) { cmsg(e && e.message === "load" ? "PDF 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요." : "인증서를 불러오지 못했어요. 다시 눌러 주세요.", true); }
+    finally { b.disabled = false; b.textContent = "인증서 인쇄"; }
+  });
+  $("cRows").addEventListener("input", e => { const q = e.target.closest(".cq"); if (q) copies[q.dataset.c] = Math.max(0, Math.min(99, parseInt(q.value, 10) || 0)); });
+  $("cRows").addEventListener("click", async e => {
+    const x = e.target.closest(".cx"); if (x) { extra = extra.filter(c => c !== x.dataset.c); renderRows(); return; }
+    const v = e.target.closest(".cv"); if (!v) return;
+    try { const r = await buildPdf([[v.dataset.c, 1]]); window.open(URL.createObjectURL(new Blob([r.bytes], { type: "application/pdf" })), "_blank"); }
+    catch (err) { cmsg("미리보기를 열지 못했어요.", true); }
+  });
+  $("cAdd").addEventListener("click", () => { const c = $("cAddSel").value; if (!c) return; if (!extra.includes(c)) extra.push(c); renderRows(); });
+  let upCode = null;
+  $("cAll").addEventListener("click", e => { const u = e.target.closest(".cu"); if (!u) return; upCode = u.dataset.c; $("cOne").click(); });
+  $("cOne").addEventListener("change", e => { if (e.target.files.length && upCode) uploadMany([e.target.files[0]], upCode); e.target.value = ""; });
+  const drop = $("cDrop");
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); uploadMany(e.dataTransfer.files); });
+  drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("cFile").click(); } });
+  $("cFile").addEventListener("change", e => { uploadMany(e.target.files); e.target.value = ""; });
+  $("cAdmin").addEventListener("toggle", () => { if ($("cAdmin").open) loadList(); });
+  // 입고 목록이 바뀔 때마다 차종 표 갱신
+  new MutationObserver(() => renderRows()).observe($("list"), { childList: true });
+  renderRows(); loadList();
 });
 </script>
 
@@ -746,6 +947,7 @@ $("direct").addEventListener("click", () => {
 });
 
 update();
+window.__ttiji = { models: MODELS, entries: () => entries }; // 인증서 출력 칸에서 차종 목록·입고 목록을 읽기 위한 연결(읽기 전용)
 }
 </script>
 </body>

@@ -103,7 +103,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
 </style>
 </head>
 <body>
-<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.22 · PDF 입력 · 공용 코드표 · 인증서 출력</p></div></header>
+<header><div><h1>제작증 입고 띠지</h1><p>차대번호를 넣으면 띠지 엑셀과 공유 문구가 한 번에 정리돼요 · 웹 v12.22-2 · PDF 입력 · 공용 코드표 · 인증서 출력</p></div></header>
 
 <!-- ── PDF로 입력 (추가 기능 · 기존 입력창은 그대로) ── -->
 <style>
@@ -390,6 +390,13 @@ document.addEventListener("DOMContentLoaded", () => {
 #cMsg.bad{color:var(--err);font-weight:500}
 #certs .has{font-weight:700}#certs .none{color:var(--err)}
 #cAdmin summary{cursor:pointer;font-weight:700;font-size:15px}
+#cpa{display:none}
+@media print{
+  body.certprint #pa{display:none!important}
+  body.certprint #cpa{display:block}
+  #cpa img{display:block;width:210mm;height:296mm;object-fit:contain;margin:0;break-after:page;page-break-after:always}
+  #cpa img:last-child{break-after:auto;page-break-after:auto}
+}
 #cDrop{display:flex;align-items:center;justify-content:center;min-height:52px;border:1px dashed var(--ink);border-radius:8px;cursor:pointer;font-size:14px;text-align:center;padding:8px 12px;margin:8px 0}
 #cDrop.over{outline:3px solid var(--ink);background:var(--acc2)}
 #cDrop u{font-weight:700}
@@ -411,6 +418,7 @@ document.addEventListener("DOMContentLoaded", () => {
   </details>
  </div>
 </section>
+<div id="cpa" aria-hidden="true"></div>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   const $ = id => document.getElementById(id);
@@ -527,6 +535,48 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     return { bytes: await out.save(), pages: out.getPageCount(), warn };
   }
+  // pdf.js (PDF 쪽을 그림으로 바꾸기) 처음 쓸 때만 불러옴
+  let jsP = null;
+  const PJ = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/";
+  const loadPdfJs = () => jsP || (jsP = window.pdfjsLib ? Promise.resolve(window.pdfjsLib) : new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = PJ + "pdf.min.js";
+    s.onload = () => { const L = window.pdfjsLib; if (!L) { jsP = null; rej(new Error("load")); return; } L.GlobalWorkerOptions.workerSrc = PJ + "pdf.worker.min.js"; res(L); };
+    s.onerror = () => { jsP = null; rej(new Error("load")); }; document.head.appendChild(s);
+  }));
+  const pageCache = {};  // 차명코드|수정일 → [그림 주소 4개]
+  async function pageImages(code) {
+    const f = files[keyOf(code)]; const ck = code + "|" + (f && f.updated);
+    if (pageCache[ck]) return pageCache[ck];
+    const r = await fetch(ST + "/object/public/" + BUCKET + "/" + encodeURIComponent(keyOf(code)) + "?v=" + encodeURIComponent(f && f.updated || Date.now()));
+    if (!r.ok) throw new Error("get " + nameOf(code));
+    const L = await loadPdfJs();
+    const doc = await L.getDocument({ data: new Uint8Array(await r.arrayBuffer()) }).promise;
+    const out = [];
+    for (let i = 1; i <= Math.min(4, doc.numPages); i++) {
+      const pg = await doc.getPage(i); const vp = pg.getViewport({ scale: 2.5 });   // 약 180dpi
+      const cv = document.createElement("canvas"); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+      await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+      const blob = await new Promise(res => cv.toBlob(res, "image/jpeg", 0.9));
+      out.push(URL.createObjectURL(blob));
+    }
+    return (pageCache[ck] = out);
+  }
+  async function printPages(list) {
+    const imgs = [], warn = [];
+    for (const [code, n] of list) {
+      const pages = await pageImages(code); if (pages.length < 4) warn.push(`${nameOf(code)} ${pages.length}쪽`);
+      for (let k = 0; k < n; k++) imgs.push(...pages);
+    }
+    const box = $("cpa");
+    box.innerHTML = imgs.map(u => `<img src="${u}" alt="">`).join("");
+    await Promise.all([...box.querySelectorAll("img")].map(im => im.decode().catch(() => {})));
+    window.__ttijiCertPages = imgs.length;
+    document.body.classList.add("certprint");
+    const done = () => { document.body.classList.remove("certprint"); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    setTimeout(() => { window.print(); setTimeout(done, 1500); }, 50);
+    return { pages: imgs.length, warn };
+  }
   function printBlob(bytes) {
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
     window.__ttijiCertUrl = url;
@@ -544,8 +594,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!list.length) { cmsg(missing.length ? `인쇄할 인증서가 없어요. 미등록: ${missing.join(", ")}` : "인쇄할 차종이 없어요. 입고 목록을 넣거나 차종을 추가해 주세요.", true); return; }
     const b = $("cPrint"); b.disabled = true; b.textContent = "인증서 묶는 중…";
     try {
-      const r = await buildPdf(list); window.__ttijiCertPages = r.pages;
-      printBlob(r.bytes);
+      const r = await printPages(list);
       cmsg(`${list.map(([c, n]) => `${nameOf(c)} ${n}묶음`).join(", ")} · 총 ${r.pages}장 인쇄 창을 열었어요.` + (missing.length ? ` (인증서 없음: ${missing.join(", ")})` : "") + (r.warn.length ? ` ⚠ 4쪽보다 짧은 파일: ${r.warn.join(", ")}` : ""), !!(missing.length || r.warn.length));
     } catch (e) { cmsg(e && e.message === "load" ? "PDF 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요." : "인증서를 불러오지 못했어요. 다시 눌러 주세요.", true); }
     finally { b.disabled = false; b.textContent = "인증서 인쇄"; }
